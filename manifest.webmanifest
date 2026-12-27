@@ -1,0 +1,24 @@
+{
+  "id": "./",
+  "name": "经济与金融中的计算 · 零基础精讲",
+  "short_name": "计算精讲",
+  "lang": "zh-CN",
+  "description": "从一笔余额到期权定价。20 期精讲、9 节数学预备课、29 个动手试验，逐行看懂推导，在手机上练习和复习。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffefa",
+  "theme_color": "#fffefa",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
