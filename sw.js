@@ -1,5 +1,5 @@
 'use strict'
-const VER='d5828427338e0e5a'
+const VER='6a112fb82d27fcba'
 const PREFIX='econcalc-reader-'
 const CACHE=PREFIX+VER
 const BASE=new URL('./',self.location.href)

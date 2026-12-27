@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; worker-src 'self'; child-src 'self'; manifest-src 'self'; style-src 'unsafe-inline'; font-src data:; img-src data: blob: 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="econcalc-version" content="d5828427338e0e5a">
+<meta name="econcalc-version" content="6a112fb82d27fcba">
 <meta name="theme-color" content="#fffefa">
 <meta name="format-detection" content="telephone=no, email=no, address=no, date=no">
 <meta name="description" content="从一笔余额到期权定价。20 期精讲、9 节数学预备课、29 个动手试验，逐行看懂推导，在手机上练习和复习。">
@@ -238,6 +238,29 @@ body.wxNoScroll{overflow:hidden}
  .brand{margin:0}.brand b{display:none}.mainlinks{flex:1;justify-content:space-between}.mainlinks a,.mainlinks button{font-size:13px}
 }
 @media print{.wxBtn,.wxTip,.wxCache,.wxLabFoot,.wxBackup{display:none!important}}
+
+.wxPin{position:relative;display:inline-flex;max-width:100%;gap:5px;align-items:center;justify-content:center;margin:3px 0 2px;min-height:38px;font:600 19px/1.52 var(--serif);color:#153d38}
+.wxPin span{border-bottom:1px dotted #75a59b;overflow-wrap:anywhere}
+.wxPin .icon{width:17px;height:17px;color:var(--green)}
+.wxPin:focus-within{outline:2px solid #69a89b;outline-offset:3px}
+#wxPin{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer;font:16px var(--sans)}
+.wxCodeTools{display:flex;align-items:center;justify-content:space-between;color:#59716a;font:13px/1.6 var(--sans);margin:-8px 0 8px}
+.wxCodeTools span{margin-right:8px}.wxCodeTools button{flex-shrink:0}
+.wxTable{width:100%;font:15px/1.62 var(--mono);font-variant-numeric:tabular-nums;border-collapse:collapse;margin:8px 0 12px;text-align:right}
+.wxTable td,.wxTable th{padding:6px 7px;border-bottom:1px solid var(--line);white-space:nowrap}
+.wxTable th{font:500 14px/1.8 var(--sans);color:var(--green)}
+.wxTable tr:nth-child(3) td{color:var(--pine);background:#e7f1e8;font-weight:650}
+.wxTable tr:nth-child(3) td:last-child{color:#a24320}
+.wxPlainCode{position:fixed;top:0;left:0;width:2px;height:2px;opacity:0;font-size:16px}
+.wxPlainCode.wxManual{position:static;width:100%;height:160px;opacity:1}
+@media(max-width:365px){.wxTable{font-size:14px}.wxTable td,.wxTable th{padding:5px 4px}.wxTable th{font-size:13px}.wxPin{font-size:18px}}
+@supports not (width:min(90vw,500px)){
+ #layout{padding:0 var(--gap) 0 calc(var(--gap) + var(--side))}
+ #dlg{width:94vw;max-width:600px}.sect h2{min-width:0}
+ @media(max-width:850px){#side{width:88vw;max-width:328px}}
+ @media(max-width:680px){#layout{padding:0 5vw}#read h1{font-size:25px}.brand b{font-size:17px}.mast{height:53px}.mobilebar{top:53px}.wxTable,.wxTable th{font-size:13px}}
+}
+@supports not (inset:0){.veil{top:0;left:0;bottom:0;right:0}.wxLink .wxBtn{margin-left:8px}.wxSizer>button{margin-right:5px}.wxSizer output{margin-right:5px}.flex>*{margin:4px}.jump>*{min-height:40px}.option+.option{margin-top:7px}.option .mono{margin-right:11px}.timegrid label{margin-bottom:6px}.step .stnum{margin-right:5px}.ctl>*{margin-right:5px}.mainlinks>*{margin-left:12px}.brand b{margin-left:5px}}
 
 
 </style>
@@ -901,7 +924,7 @@ const fmt = (s) => [Math.floor(s / 60), s % 60].map((v) => ("0" + v).slice(-2)).
   return q[0] * 60 + q[1];
 };
 let activeId = "01", pageName = "01", openGroups = /* @__PURE__ */ new Set([0]), currentHash = "", scrollObs = null, toastTime, scrollSave, labVals = {}, searchCache, everBad = false;
-const empty = () => ({ done: {}, notes: {}, book: {}, answers: {}, mistakes: {}, stamps: {}, studied: {}, grade: {}, recite: {}, last: "01", zoom: 0, face: "sans", positions: {}, lastTime: "" });
+const empty = () => ({ done: {}, notes: {}, book: {}, answers: {}, mistakes: {}, stamps: {}, studied: {}, grade: {}, recite: {}, last: "01", zoom: 0, face: "sans", positions: {}, places: {}, lastTime: "" });
 const isObj = (x) => x && typeof x === "object" && !Array.isArray(x), has = (o, key2) => Object.prototype.hasOwnProperty.call(o, key2);
 function safeState(obj) {
   let z = empty();
@@ -910,7 +933,9 @@ function safeState(obj) {
     if (!isObj(z[name]) || !isObj(obj[name])) continue;
     for (let [k, v] of Object.entries(obj[name])) {
       if (!/^(?:[0-9]{1,3}|P[1-9]|[a-z]{1,5})(?:[._-][A-Za-z0-9:]{1,9}){0,3}$/.test(k)) continue;
-      if (name === "notes") {
+      if (name === "places") {
+        if (has(by, k) && isObj(v) && typeof v.t === "string" && /^[a-zA-Z0-9]{1,18}$/.test(v.t) && Number.isFinite(v.f) && v.f >= 0 && v.f <= 1) z.places[k] = { t: v.t, f: v.f };
+      } else if (name === "notes") {
         if (typeof v === "string" && has(by, k)) z.notes[k] = v.slice(0, 15e4);
       } else if (["answers", "grade", "positions"].includes(name)) {
         if (Number.isFinite(v) && v >= 0 && v <= 1e6) z[name][k] = v;
@@ -1154,6 +1179,7 @@ function go(target, focus = false) {
       el.focus({ preventScroll: true });
     }
   } else scrollTo({ top: 0, behavior: "auto" });
+  wxRememberTarget(target, el);
 }
 function labblock(l) {
   let a = Lab.render(l.id, labVals[l.id], innerWidth < 600);
@@ -1400,11 +1426,12 @@ function track() {
 function remember() {
   stopSave();
   if (!by[pageName]) return;
-  st.positions[pageName] = Math.round(Math.max(0, scrollY));
+  wxSavePlace();
   save();
 }
 function loadPage(force = false) {
   stopSave();
+  wxLastGo = null;
   if (dlg.open) dlg.close();
   toggleMenu(false);
   let [p, anchor] = location.hash ? location.hash.slice(1).split("~") : [st.last, "resume"];
@@ -1419,7 +1446,7 @@ function loadPage(force = false) {
   let l = by[p], newpage = force || p !== pageName || !currentHash;
   if (newpage) {
     if (currentHash && by[pageName] && !force) {
-      st.positions[pageName] = Math.round(Math.max(0, scrollY));
+      wxSavePlace();
       save();
     }
     pageName = p;
@@ -1460,7 +1487,7 @@ function loadPage(force = false) {
   setupWidth(rail);
   const pos = st.positions[p] || 0, token = currentHash, fn = () => {
     if (currentHash !== token) return;
-    if (anchor === "resume") scrollTo({ top: pos, behavior: "auto" });
+    if (anchor === "resume") wxRestorePlace(p, pos);
     else go(anchor);
     track();
   };
@@ -1469,6 +1496,13 @@ function loadPage(force = false) {
     if (currentHash !== token) return;
     setupWidth();
     fn();
+    const y = scrollY;
+    if (anchor) document.fonts.ready.then(() => {
+      if (currentHash === token && Math.abs(scrollY - y) < 100) {
+        setupWidth();
+        fn();
+      }
+    });
   });
 }
 function handleAnswer(el, action) {
@@ -1797,6 +1831,41 @@ const wxNames = { map: "学习地图", lex: "符号与术语", review: "复习�
 const wxClasses = { lab: "动手试验", recap: "复述", practice: "纸笔练习", quiz: "随堂自测", compare: "原讲与精讲对照", more: "延伸阅读", sources: "课程来源", references: "阅读资料", usage: "离线使用" };
 let wxCacheStatus = WX_SITE ? "正在检查离线阅读条件…" : "这是独立文件，可直接离线阅读。", wxCacheGood = !WX_SITE;
 let wxCachePending = false;
+let wxLastGo = null;
+function wxRememberTarget(token, el) {
+  wxLastGo = el && wxValid(pageName + "~" + token) ? { page: pageName, token, y: scrollY } : null;
+}
+function wxGuide() {
+  const top = ($(".mobilebar").getBoundingClientRect().bottom || $(".mast").getBoundingClientRect().bottom) + 24;
+  const items = $$('[id^="at-"]', main).filter((e) => e.getClientRects().length).map((e) => [e.id.slice(3), e.getBoundingClientRect().top + scrollY - top - (parseFloat(getComputedStyle(e).scrollMarginTop) || 0)]);
+  return { items, end: main.getBoundingClientRect().bottom + scrollY - top };
+}
+function wxSavePlace() {
+  var _a, _b;
+  if (!has(by, pageName)) return;
+  st.positions[pageName] = Math.round(Math.max(0, scrollY));
+  delete st.places[pageName];
+  if (scrollY < 3) return;
+  const { items, end } = wxGuide();
+  let i = items.length - 1;
+  while (i >= 0 && items[i][1] > scrollY + 1) i--;
+  if (i < 0) return;
+  const [t, start] = items[i], stop = (_b = (_a = items[i + 1]) == null ? void 0 : _a[1]) != null ? _b : end;
+  st.places[pageName] = { t, f: Math.max(0, Math.min(1, (scrollY - start) / Math.max(1, stop - start))) };
+}
+function wxRestorePlace(id, pixels) {
+  var _a, _b;
+  const place = st.places[id];
+  let y = pixels;
+  if (place && has(by, id)) {
+    const { items, end } = wxGuide(), idx = items.findIndex(([t]) => t === place.t);
+    if (idx >= 0) {
+      const start = items[idx][1], stop = (_b = (_a = items[idx + 1]) == null ? void 0 : _a[1]) != null ? _b : end;
+      y = start + Math.max(0, stop - start) * place.f;
+    }
+  }
+  scrollTo({ top: Math.max(0, y), behavior: "auto" });
+}
 function wxBtn(k, t, c = "", v = "") {
   return '<button type="button" class="wxBtn ' + c + '" data-wx="' + k + '" data-arg="' + html(v) + '">' + t + "</button>";
 }
@@ -1857,16 +1926,30 @@ function wxSectionLabel(token) {
 function wxPosition() {
   if (!wxPublic(pageName)) return "";
   const start = $(".mobilebar").getBoundingClientRect().bottom || $(".mast").getBoundingClientRect().bottom;
+  if (wxLastGo && wxLastGo.page === pageName && Math.abs(wxLastGo.y - scrollY) < 22) {
+    const dest = document.getElementById("at-" + wxLastGo.token), rect = dest == null ? void 0 : dest.getBoundingClientRect();
+    if (rect && rect.height && rect.bottom > start && rect.top < innerHeight) return wxLastGo.token;
+  }
   const stops = $$('[id^="at-"]', main).filter((el) => {
     const key2 = el.id.slice(3);
     if (key2.startsWith("formula") || !wxValid(pageName + "~" + key2)) return false;
     if (el.tagName === "DETAILS" && !el.open && el.id === "at-compare") return false;
     return el.getClientRects().length > 0;
   });
-  let here = null;
+  let here = null, near = null, dist = 48;
   for (let el of stops) {
     const box = el.getBoundingClientRect();
+    const d = Math.abs(box.top - start - 24);
+    if (d < dist) {
+      near = el;
+      dist = d;
+    }
     if (box.top <= Math.max(start + 72, innerHeight * 0.32)) here = el;
+  }
+  if (near) return near.id.slice(3);
+  if (innerHeight + scrollY >= document.documentElement.scrollHeight - 3) {
+    const tail = stops[stops.length - 1];
+    if (tail && tail.getBoundingClientRect().top > start) return tail.id.slice(3);
   }
   if (here && here.getBoundingClientRect().bottom < start && here.matches(".workq,.quiz,.termitem,.examrow,details,summary,.lab")) {
     const next = stops.find((el) => el.getBoundingClientRect().bottom > start);
@@ -1890,6 +1973,9 @@ function wxQR(url) {
 }
 function wxShare(token, all = false) {
   const choices = [["全课", WX_HOME, "经济与金融中的计算", "20 期精讲 · 9 节预备课 · 29 个动手试验"]];
+  const available = wxPublic(pageName) ? $$('[id^="at-"]', main).map((x) => x.id.slice(3)).filter((t) => wxValid(pageName + "~" + t)) : [];
+  const explicit = available.includes(token);
+  if (!explicit && available.length) token = available.includes("s1") ? "s1" : available[0];
   if (wxPublic(pageName)) {
     const url = WX_HOME + "?read=" + pageName, title = wxUnitTitle(pageName);
     choices.push([by[pageName] ? "本讲" : "本页", url, title, "经济与金融中的计算"]);
@@ -1901,19 +1987,25 @@ function wxShare(token, all = false) {
       } else if (token.startsWith("formula")) label = "公式";
       else if (/^s\d/.test(token)) label = "本节";
       else if (/^(ex|question|test)\d/.test(token)) label = "本题";
-      choices.push([label, url + "~" + token + tail, wxSectionLabel(token), title]);
+      choices.push([explicit ? label : "选位置", url + "~" + token + tail, wxSectionLabel(token), title]);
     }
   }
   dialog("分享课程", '<div id="wxShare">' + (choices.length > 1 ? '<div class="wxTabs" role="group" aria-label="选择分享范围">' + choices.map(([t], i) => wxBtn("tab", t, "", i)).join("") + "</div>" : "") + '<div id="wxPreview"></div><div class="wxLink"><input id="wxUrl" type="text" aria-label="分享链接" readonly>' + wxBtn("copyurl", "复制链接", "primary") + '</div><p id="wxHint" role="status" class="wxHint"></p></div>');
   function select(i) {
     const [type, url, title, sub] = choices[i];
     $$("#wxShare .wxTabs button").forEach((el, j) => el.setAttribute("aria-pressed", String(i === j)));
-    $("#wxPreview").innerHTML = "<p>" + html(sub) + "</p><h3>" + html(title) + '</h3><img id="wxCode" src="' + wxQR(url) + '" alt="扫码打开' + html(title) + '"><div>长按保存二维码，或复制链接到微信</div>';
+    let heading = "<h3>" + html(title) + "</h3>";
+    if (i === 2 && available.length > 1) {
+      const opts = available.map((t) => '<option value="' + html(t) + '" ' + (t === token ? "selected" : "") + ">" + html(wxSectionLabel(t)) + "</option>").join("");
+      heading = '<label class="wxPin"><span>' + html(title) + "</span>" + icon("down") + '<select id="wxPin" aria-label="更换分享位置">' + opts + "</select></label>";
+    }
+    $("#wxPreview").innerHTML = "<p>" + html(sub) + "</p>" + heading + '<img id="wxCode" src="' + wxQR(url) + '" alt="扫码打开' + html(title) + '"><div>长按保存二维码，或复制链接到微信</div>';
+    if ($("#wxPin")) $("#wxPin").onchange = (e) => wxShare(e.target.value);
     $("#wxUrl").value = url;
     $("#wxHint").textContent = (type === "试验" ? "链接会保留当前试验参数。" : "") + "不含笔记、答题记录或进度。";
   }
   $$("#wxShare .wxTabs button").forEach((el, i) => el.onclick = () => select(i));
-  select(all ? 0 : choices.length - 1);
+  select(all ? 0 : explicit ? 2 : choices.length > 1 ? 1 : 0);
 }
 async function wxCopy(el, msg, yes = "已复制，可以粘贴到微信。") {
   const value = el.value;
@@ -2007,7 +2099,12 @@ function wxExport(read = false) {
 }
 function wxCodeSample(k) {
   const x = WX_CODES[k];
-  return '<details class="wxCodeSample" id="at-code' + (k.startsWith("X") ? k : "") + '"><summary><span>' + (k.startsWith("X") ? "选做" : "计算复核") + "</span>" + html(x.title.replace(/^选做. · /, "")) + "</summary><div><p>" + rich(x.intro) + '</p><details><summary>查看 Python 代码</summary><pre tabindex="0">' + html(x.code) + '</pre></details><details><summary>核对示例输出</summary><pre tabindex="0">' + html(x.out) + "</pre><p>" + rich(x.after) + '</p></details><p class="wxHint">代码和输出使用示例参数，独立于上面的滑块。可复制代码到 Python 3.10 以上版本运行。</p></div></details>';
+  return '<details class="wxCodeSample" id="at-code' + (k.startsWith("X") ? k : "") + '"><summary><span>' + (k.startsWith("X") ? "选做" : "计算复核") + "</span>" + html(x.title.replace(/^选做. · /, "")) + "</summary><div><p>" + rich(x.intro) + '</p><details><summary>查看 Python 代码</summary><pre tabindex="0">' + html(x.code) + '</pre><div class="wxCodeTools"><span>长行可左右滑动</span>' + wxBtn("copycode", "复制代码", "wxPlain", k) + "</div></details><details><summary>核对示例输出</summary>" + wxOutput(k, x.out) + "<p>" + rich(x.after) + '</p></details><p class="wxHint">代码和输出使用示例参数，独立于上面的滑块。可复制代码到 Python 3.10 以上版本运行。</p></div></details>';
+}
+function wxOutput(k, raw) {
+  if (k !== "01") return '<p class="wxHint">表格或文字超出屏宽时，左右滑动查看。</p><pre tabindex="0">' + html(raw) + "</pre>";
+  const rows = raw.split("\n").slice(1).map((line) => line.trim().split(/\s+/));
+  return '<table class="wxTable"><thead><tr><th>天数</th><th>加 5 元</th><th>涨 5%</th><th>差额</th></tr></thead><tbody>' + rows.map((a) => "<tr>" + a.map((v) => "<td>" + html(v) + "</td>").join("") + "</tr>").join("") + "</tbody></table>";
 }
 function wxPage(l) {
   if (l) {
@@ -2096,6 +2193,21 @@ document.addEventListener("click", (e) => {
     const k = button.dataset.wx, arg = button.dataset.arg;
     if (k === "share") wxShare(arg || wxPosition());
     if (k === "copyurl") wxCopy($("#wxUrl"), $("#wxHint"));
+    if (k === "copycode" && has(WX_CODES, arg)) {
+      const field = document.createElement("textarea"), hint = button.parentElement.querySelector("span");
+      field.value = WX_CODES[arg].code;
+      field.readOnly = true;
+      field.className = "wxPlainCode";
+      button.parentElement.after(field);
+      wxCopy(field, hint, "代码已复制。").then(() => {
+        if (hint.textContent === "代码已复制。") field.remove();
+        else {
+          field.classList.add("wxManual");
+          field.focus();
+          field.select();
+        }
+      });
+    }
     if (k === "export" || k === "restore") wxExport(k === "restore");
     if (k === "cache") wxCache();
     return;
